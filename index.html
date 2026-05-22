@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ElnexusFF – Sistema de Acesso</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --p1:#0d0010;--p2:#1a0025;--p3:#2d0045;--p4:#5a0080;
+  --acc:#9b30ff;--acc2:#c060ff;--acc3:#e0a0ff;
+  --gold:#f0c040;--red:#ff3060;--green:#30ff90;--blue:#30b0ff;
+  --text:#e8d0ff;--text2:#b090d0;--text3:#7050a0;
+  --border:#4a1070;--border2:#6a20a0;
+  --card:rgba(30,0,50,0.85);--card2:rgba(50,0,80,0.6);
+}
+body{background:var(--p1);color:var(--text);font-family:'Exo 2',sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 20% 20%,rgba(90,0,128,0.3) 0%,transparent 60%),radial-gradient(ellipse at 80% 80%,rgba(155,48,255,0.15) 0%,transparent 50%);pointer-events:none;z-index:0}
+.screen{display:none;position:relative;z-index:1;min-height:100vh}
+.screen.active{display:flex}
+/* HOME */
+#screen-home{align-items:center;justify-content:center;flex-direction:column;padding:20px}
+.logo-area{text-align:center;margin-bottom:24px}
+.logo-area h1{font-family:'Rajdhani',sans-serif;font-size:2.4rem;font-weight:700;letter-spacing:4px;color:#fff;text-shadow:0 0 30px var(--acc);line-height:1}
+.logo-area span{font-size:.7rem;letter-spacing:8px;color:var(--acc2);text-transform:uppercase}
+.home-card{background:var(--card);border:1px solid var(--border2);border-radius:16px;padding:28px 24px;width:320px;max-width:100%;box-shadow:0 0 60px rgba(155,48,255,0.15)}
+.tab-row{display:flex;margin-bottom:22px;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.tab-btn{flex:1;padding:9px;background:transparent;border:none;color:var(--text2);font-family:'Exo 2',sans-serif;font-size:.8rem;font-weight:500;cursor:pointer;letter-spacing:1px;transition:.2s}
+.tab-btn.active{background:var(--acc);color:#fff}
+.tab-content{display:none}.tab-content.active{display:block}
+.form-label{font-size:.68rem;letter-spacing:2px;color:var(--text3);text-transform:uppercase;margin-bottom:5px;display:block}
+.form-input{width:100%;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-family:'Exo 2',sans-serif;font-size:.85rem;outline:none;transition:.2s}
+.form-input:focus{border-color:var(--acc)}
+.form-input::placeholder{color:var(--text3)}
+.btn{width:100%;padding:10px;border:none;border-radius:8px;font-family:'Rajdhani',sans-serif;font-size:.9rem;font-weight:600;letter-spacing:2px;cursor:pointer;transition:.2s}
+.btn-primary{background:linear-gradient(135deg,var(--acc),var(--p4));color:#fff}
+.btn-primary:active{opacity:.85}
+.btn-outline{background:transparent;border:1px solid var(--border2);color:var(--acc2)}
+.status-msg{font-size:.75rem;text-align:center;margin-top:10px;padding:8px 10px;border-radius:6px;display:none}
+.status-pending{background:rgba(240,192,64,0.12);color:var(--gold);border:1px solid rgba(240,192,64,0.3)}
+.status-error{background:rgba(255,48,96,0.12);color:var(--red);border:1px solid rgba(255,48,96,0.3)}
+.status-ok{background:rgba(48,255,144,0.08);color:var(--green);border:1px solid rgba(48,255,144,0.25)}
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:200;align-items:center;justify-content:center;padding:16px}
+.modal-overlay.open{display:flex}
+.modal-box{background:var(--p2);border:1px solid var(--border2);border-radius:14px;padding:24px 20px;width:300px;max-width:100%;position:relative}
+.modal-box h3{font-family:'Rajdhani',sans-serif;font-size:1rem;letter-spacing:3px;color:var(--acc2);margin-bottom:14px;text-align:center}
+.modal-close{position:absolute;top:10px;right:12px;background:none;border:none;color:var(--text3);font-size:1rem;cursor:pointer}
+.key-display{background:rgba(0,0,0,0.45);border:1px solid var(--border2);border-radius:8px;padding:10px 12px;font-family:monospace;font-size:.78rem;color:var(--acc3);word-break:break-all;min-height:40px;display:flex;align-items:center;justify-content:center;text-align:center;margin-bottom:10px}
+.btn-copy{width:100%;padding:8px;background:rgba(155,48,255,0.15);border:1px solid var(--acc);border-radius:7px;color:var(--acc2);font-family:'Exo 2',sans-serif;font-size:.78rem;cursor:pointer;margin-bottom:10px;display:none}
+.modal-warning{font-size:.7rem;color:var(--gold);background:rgba(240,192,64,0.07);border:1px solid rgba(240,192,64,0.25);border-radius:6px;padding:9px 10px;text-align:center;line-height:1.6}
+.modal-warning strong{display:block;margin-bottom:4px;font-size:.74rem}
+/* TOPBAR */
+.topbar{background:rgba(13,0,16,0.97);border-bottom:1px solid var(--border);padding:0 16px;height:48px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.topbar-logo{font-family:'Rajdhani',sans-serif;font-size:1.1rem;font-weight:700;letter-spacing:3px;color:#fff}
+.topbar-logo span{color:var(--acc)}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.key-expiry{font-size:.62rem;color:var(--text2);background:rgba(155,48,255,0.1);border:1px solid var(--border);border-radius:20px;padding:3px 9px}
+.key-expiry span{color:var(--acc2);font-weight:500}
+.btn-logout{background:none;border:1px solid rgba(255,48,96,0.4);color:rgba(255,48,96,0.8);padding:4px 10px;border-radius:6px;font-size:.65rem;cursor:pointer;font-family:'Exo 2',sans-serif}
+.notice-bar{background:rgba(155,48,255,0.12);border-bottom:1px solid var(--border);padding:6px 16px;font-size:.7rem;color:var(--acc3);text-align:center;display:none}
+.notice-bar.show{display:block}
+/* DASHBOARD */
+#screen-dash{flex-direction:column;align-items:stretch}
+.dash-content{padding:16px;max-width:800px;margin:0 auto;width:100%}
+.welcome-banner{background:linear-gradient(135deg,rgba(90,0,128,0.45),rgba(45,0,69,0.85));border:1px solid var(--border2);border-radius:12px;padding:16px 18px;margin-bottom:18px}
+.welcome-banner h2{font-family:'Rajdhani',sans-serif;font-size:1.15rem;letter-spacing:2px;margin-bottom:4px}
+.welcome-banner h2 span{color:var(--acc2)}
+.welcome-banner p{font-size:.73rem;color:var(--text2);line-height:1.5}
+.platform-row{display:flex;gap:10px;margin-bottom:18px}
+.plat-btn{flex:1;padding:11px;background:var(--card2);border:1px solid var(--border);border-radius:10px;color:var(--text2);font-family:'Rajdhani',sans-serif;font-size:.88rem;font-weight:600;letter-spacing:2px;cursor:pointer;transition:.2s;text-align:center}
+.plat-btn.active{background:rgba(155,48,255,0.25);border-color:var(--acc);color:var(--acc2)}
+.section-title{font-family:'Rajdhani',sans-serif;font-size:.8rem;letter-spacing:3px;color:var(--acc3);text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.sens-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:9px;margin-bottom:16px}
+.sens-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 13px}
+.sens-card .label{font-size:.58rem;letter-spacing:2px;color:var(--text3);text-transform:uppercase;margin-bottom:4px}
+.sens-card .val{font-family:'Rajdhani',sans-serif;font-size:1.35rem;font-weight:700;color:var(--acc2);line-height:1}
+.sens-card .sub{font-size:.65rem;color:var(--text2);margin-top:2px}
+.sens-card.highlight{border-color:var(--acc);background:rgba(155,48,255,0.1)}
+.sens-card.highlight .val{color:var(--gold)}
+.hud-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:16px}
+.hud-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.hud-card .label{font-size:.58rem;letter-spacing:2px;color:var(--text3);text-transform:uppercase;margin-bottom:5px}
+.hud-card .code{font-family:monospace;font-size:.7rem;color:var(--green);background:rgba(0,0,0,0.4);padding:5px 7px;border-radius:5px;word-break:break-all;line-height:1.4}
+.method-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px;margin-bottom:10px;display:flex;gap:11px;align-items:flex-start}
+.method-media{width:70px;height:52px;border-radius:7px;border:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--text3);font-size:.62rem;overflow:hidden;background:rgba(90,0,128,0.2)}
+.method-media img,.method-media video{width:100%;height:100%;object-fit:cover;border-radius:6px}
+.m-title{font-family:'Rajdhani',sans-serif;font-size:.88rem;font-weight:600;color:var(--acc2);margin-bottom:3px}
+.m-desc{font-size:.72rem;color:var(--text2);line-height:1.5}
+.owner-msg{background:rgba(90,0,128,0.2);border:1px solid var(--border2);border-radius:10px;padding:12px 15px;margin-top:14px}
+.owner-msg .from{font-size:.58rem;letter-spacing:2px;color:var(--acc);text-transform:uppercase;margin-bottom:5px}
+.owner-msg .msg{font-size:.76rem;color:var(--text);line-height:1.6}
+.credits{text-align:center;padding:18px 14px 26px;border-top:1px solid var(--border);margin-top:22px}
+.credits p{font-size:.66rem;color:var(--text3);line-height:2}
+.credits strong{color:var(--acc2)}
+.credits a{color:var(--acc);text-decoration:none}
+.platform-content{display:none}.platform-content.active{display:block}
+/* OWNER */
+#owner-trigger{position:fixed;bottom:10px;left:10px;width:20px;height:20px;background:rgba(155,48,255,0.05);border:none;border-radius:3px;cursor:pointer;z-index:999;opacity:0.1}
+#screen-owner-login{align-items:center;justify-content:center;flex-direction:column;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,0.93);padding:20px}
+.owner-card{background:var(--p2);border:1px solid var(--border2);border-radius:14px;padding:24px 20px;width:280px;max-width:100%}
+.owner-card h3{font-family:'Rajdhani',sans-serif;font-size:.9rem;letter-spacing:3px;color:var(--acc2);text-align:center;margin-bottom:14px}
+.owner-err{display:none;font-size:.68rem;color:var(--red);background:rgba(255,48,96,0.1);border:1px solid rgba(255,48,96,0.3);border-radius:6px;padding:7px 10px;text-align:center;margin-bottom:8px}
+.intrusion-badge{display:none;font-size:.68rem;color:var(--gold);background:rgba(240,192,64,0.08);border:1px solid rgba(240,192,64,0.3);border-radius:6px;padding:7px 10px;text-align:center;margin-bottom:8px}
+#screen-owner-panel{flex-direction:column;position:fixed;inset:0;z-index:500;background:var(--p1);overflow-y:auto}
+.owner-topbar{background:rgba(13,0,16,0.98);border-bottom:1px solid var(--border);padding:0 16px;height:46px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.owner-topbar h2{font-family:'Rajdhani',sans-serif;font-size:.85rem;letter-spacing:3px;color:var(--gold)}
+.owner-tabs{display:flex;gap:5px;padding:12px 14px 0;flex-wrap:wrap}
+.o-tab{padding:6px 11px;background:transparent;border:1px solid var(--border);border-radius:7px;color:var(--text2);font-family:'Exo 2',sans-serif;font-size:.7rem;cursor:pointer;transition:.2s}
+.o-tab.active{background:var(--acc);border-color:var(--acc);color:#fff}
+.owner-body{padding:14px 14px 40px;max-width:800px;margin:0 auto;width:100%}
+.o-section{display:none}.o-section.active{display:block}
+.sync-indicator{display:flex;align-items:center;gap:6px;font-size:.65rem;color:var(--text3);margin-bottom:10px}
+.sync-dot{width:6px;height:6px;border-radius:50%;background:var(--green)}
+.sync-dot.syncing{background:var(--gold);animation:pulse 1s infinite}
+.sync-dot.error{background:var(--red)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.req-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 13px;margin-bottom:8px}
+.req-key{font-family:monospace;font-size:.7rem;color:var(--acc3)}
+.req-meta{font-size:.62rem;color:var(--text3);margin-top:2px}
+.req-actions{display:flex;gap:5px;margin-top:8px}
+.btn-sm{padding:5px 11px;border:1px solid;border-radius:6px;font-size:.68rem;cursor:pointer;font-family:'Exo 2',sans-serif;transition:.2s}
+.btn-accept{background:rgba(48,255,144,0.08);border-color:rgba(48,255,144,0.35);color:var(--green)}
+.btn-reject{background:rgba(255,48,96,0.08);border-color:rgba(255,48,96,0.35);color:var(--red)}
+.btn-blue{background:rgba(48,176,255,0.08);border-color:rgba(48,176,255,0.35);color:var(--blue)}
+#modal-validity{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:600;align-items:center;justify-content:center;padding:16px}
+#modal-validity.open{display:flex}
+.val-box{background:var(--p2);border:1px solid var(--border2);border-radius:12px;padding:20px;width:265px;max-width:100%}
+.val-box h4{font-family:'Rajdhani',sans-serif;font-size:.88rem;letter-spacing:2px;color:var(--acc2);margin-bottom:11px;text-align:center}
+.val-row{display:flex;gap:7px;margin-bottom:11px}
+.val-row input,.val-row select{flex:1;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:6px;padding:8px 9px;color:var(--text);font-family:'Exo 2',sans-serif;font-size:.8rem;outline:none}
+.val-row select option{background:var(--p2)}
+.user-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 13px;margin-bottom:7px}
+.user-top{display:flex;align-items:center;gap:7px}
+.user-dot{width:7px;height:7px;background:var(--green);border-radius:50%;flex-shrink:0}
+.user-dot.off{background:var(--red)}
+.u-key{font-family:monospace;font-size:.7rem;color:var(--acc3);flex:1;word-break:break-all}
+.u-exp{font-size:.62rem;color:var(--text3);margin-top:3px;padding-left:14px}
+.user-actions{display:flex;gap:5px;margin-top:7px}
+.edit-block{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:13px;margin-bottom:11px}
+.edit-block h4{font-size:.68rem;letter-spacing:2px;color:var(--acc3);text-transform:uppercase;margin-bottom:9px}
+.edit-block input[type=text],.edit-block textarea{width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:7px;padding:8px 9px;color:var(--text);font-family:'Exo 2',sans-serif;font-size:.78rem;outline:none;margin-bottom:7px;resize:vertical}
+.edit-block textarea{min-height:60px}
+.edit-block input[type=file]{width:100%;font-size:.7rem;color:var(--text2);margin-bottom:7px}
+.sens-edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:9px}
+.sens-edit-field{display:flex;flex-direction:column;gap:3px}
+.sens-edit-field label{font-size:.6rem;color:var(--text3);letter-spacing:1px;text-transform:uppercase}
+.sens-edit-field input{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:6px;padding:7px 8px;color:var(--text);font-family:'Exo 2',sans-serif;font-size:.78rem;outline:none;width:100%}
+.sens-edit-field input:focus{border-color:var(--acc)}
+#modal-msg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:600;align-items:center;justify-content:center;padding:16px}
+#modal-msg.open{display:flex}
+.msg-box{background:var(--p2);border:1px solid var(--border2);border-radius:12px;padding:20px;width:275px;max-width:100%}
+.msg-box h4{font-family:'Rajdhani',sans-serif;font-size:.86rem;letter-spacing:2px;color:var(--acc2);margin-bottom:9px;text-align:center}
+.msg-box textarea{width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:7px;padding:8px 9px;color:var(--text);font-family:'Exo 2',sans-serif;font-size:.78rem;outline:none;resize:vertical;min-height:70px;margin-bottom:9px}
+.method-edit-item{background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:7px}
+.method-edit-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.method-edit-top span{font-size:.63rem;color:var(--text3)}
+.method-edit-top button{background:none;border:none;color:var(--red);cursor:pointer;font-size:.73rem}
+.mb8{margin-bottom:8px}.mb14{margin-bottom:14px}
+.flex2{display:flex;gap:7px}.flex2 .btn,.flex2 button{flex:1}
+/* LOADING OVERLAY */
+.loading-overlay{display:none;position:fixed;inset:0;background:rgba(13,0,16,0.92);z-index:1000;align-items:center;justify-content:center;flex-direction:column;gap:14px}
+.loading-overlay.show{display:flex}
+.spinner{width:36px;height:36px;border:3px solid rgba(155,48,255,0.2);border-top-color:var(--acc);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-overlay p{font-size:.78rem;color:var(--text2);letter-spacing:2px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.fade-up{animation:fadeUp .35s ease forwards}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div class="loading-overlay" id="loading-overlay">
+  <div class="spinner"></div>
+  <p id="loading-text">SINCRONIZANDO...</p>
+</div>
+
+<!-- HOME -->
+<div id="screen-home" class="screen active">
+  <div class="logo-area">
+    <h1>ELNEXUS<span style="color:var(--acc)">FF</span></h1>
+    <span>Sistema de Acesso Premium</span>
+  </div>
+  <div class="home-card fade-up">
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="switchTab('criar')">CRIAR KEY</button>
+      <button class="tab-btn" onclick="switchTab('login')">LOGAR</button>
+    </div>
+    <div id="tab-criar" class="tab-content active">
+      <p style="font-size:.73rem;color:var(--text2);text-align:center;line-height:1.6;margin-bottom:16px">Gere sua Key e solicite aprovação ao dono.</p>
+      <button class="btn btn-primary" onclick="openKeyModal()">⚡ GERAR MINHA KEY</button>
+    </div>
+    <div id="tab-login" class="tab-content">
+      <div class="mb14">
+        <label class="form-label">Sua Key</label>
+        <input id="login-key-input" class="form-input" type="text" placeholder="Cole sua Key aqui..." autocomplete="off"/>
+      </div>
+      <button class="btn btn-primary" onclick="doLogin()">ENTRAR</button>
+      <div id="login-status" class="status-msg"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL GERAR KEY -->
+<div id="modal-key" class="modal-overlay">
+  <div class="modal-box fade-up">
+    <button class="modal-close" onclick="closeKeyModal()">✕</button>
+    <h3>⚡ SUA KEY</h3>
+    <div class="key-display" id="generated-key-display">Clique em gerar...</div>
+    <button class="btn btn-primary" style="margin-bottom:8px;font-size:.78rem;padding:9px" onclick="generateKey()">🔄 GERAR KEY</button>
+    <button class="btn-copy" id="btn-copy-key" onclick="copyKey()">📋 COPIAR KEY</button>
+    <div class="modal-warning">
+      <strong>⚠️ NÃO COMPARTILHE SUA KEY COM NINGUÉM</strong>
+      Após gerar, mande mensagem no Instagram para solicitar ativação:<br>
+      <a href="https://instagram.com/elnexus.ff" target="_blank" style="color:var(--acc)">@elnexus.ff</a> ou
+      <a href="https://instagram.com/elnexusoriginal" target="_blank" style="color:var(--acc)">@elnexusoriginal</a>
+      <br><br>
+      <span style="color:var(--acc3)">⏳ Guarde sua Key — precisará dela após liberação.</span>
+    </div>
+    <button class="btn btn-outline" style="margin-top:10px;font-size:.73rem;padding:7px" onclick="closeKeyModal()">← VOLTAR</button>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="screen-dash" class="screen">
+  <div class="topbar">
+    <div class="topbar-logo">ELNEXUS<span>FF</span></div>
+    <div class="topbar-right">
+      <div class="key-expiry">Expira: <span id="expiry-countdown">--</span></div>
+      <button class="btn-logout" onclick="doLogout()">SAIR</button>
+    </div>
+  </div>
+  <div id="notice-bar" class="notice-bar"></div>
+  <div class="dash-content">
+    <div class="welcome-banner fade-up">
+      <h2>BEM-VINDO, <span id="welcome-key-label">PLAYER</span> 👾</h2>
+      <p>Acesso ativo. Selecione sua plataforma para ver as configurações premium.</p>
+    </div>
+    <div class="platform-row">
+      <button class="plat-btn active" id="plat-android" onclick="setPlatform('android',this)">📱 ANDROID</button>
+      <button class="plat-btn" id="plat-ios" onclick="setPlatform('ios',this)">🍎 iOS</button>
+    </div>
+    <div id="platform-android" class="platform-content active">
+      <div class="section-title">SENSIBILIDADE ANDROID</div>
+      <div class="sens-grid" id="sens-android-grid"></div>
+      <div class="section-title">VARIAÇÕES DE DPI</div>
+      <div class="sens-grid" id="dpi-android-grid"></div>
+      <div class="section-title">TAMANHO DE BOTÃO</div>
+      <div class="sens-grid" id="btn-android-grid"></div>
+      <div class="section-title">CÓDIGOS HUD</div>
+      <div class="hud-grid" id="hud-android-grid"></div>
+      <div class="section-title" style="margin-top:4px">MÉTODOS ELNEXUS — ANDROID</div>
+      <div id="methods-android-list"></div>
+    </div>
+    <div id="platform-ios" class="platform-content">
+      <div class="section-title">SENSIBILIDADE iOS</div>
+      <div class="sens-grid" id="sens-ios-grid"></div>
+      <div class="section-title">VARIAÇÕES DE DPI</div>
+      <div class="sens-grid" id="dpi-ios-grid"></div>
+      <div class="section-title">TAMANHO DE BOTÃO</div>
+      <div class="sens-grid" id="btn-ios-grid"></div>
+      <div class="section-title">CÓDIGOS HUD</div>
+      <div class="hud-grid" id="hud-ios-grid"></div>
+      <div class="section-title" style="margin-top:4px">MÉTODOS ELNEXUS — iOS</div>
+      <div id="methods-ios-list"></div>
+    </div>
+    <div id="owner-msg-block" class="owner-msg" style="display:none">
+      <div class="from">📩 MENSAGEM DO DONO</div>
+      <div class="msg" id="owner-msg-text"></div>
+    </div>
+    <div class="credits">
+      <p>
+        <strong>👑 Dono Fundador:</strong> <a href="https://instagram.com/elnexusoriginal" target="_blank">@elnexusoriginal</a><br>
+        <strong>🤝 Sub-Dono:</strong> ek_r7<br>
+        <strong>📧 Email:</strong> <a href="mailto:contatoelnexus@gmail.com">contatoelnexus@gmail.com</a><br>
+        <strong>📸 Instagram:</strong> <a href="https://instagram.com/elnexus.ff" target="_blank">@elnexus.ff</a> / <a href="https://instagram.com/elnexusoriginal" target="_blank">@elnexusoriginal</a><br>
+        <span style="color:var(--text3);font-size:.6rem;margin-top:3px;display:block">© 2025 ElnexusFF — Todos os direitos reservados</span>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- OWNER LOGIN -->
+<div id="screen-owner-login" class="screen" style="display:none">
+  <div class="owner-card fade-up">
+    <h3>🛡️ PAINEL ADMIN</h3>
+    <div class="intrusion-badge" id="intrusion-notice">⚠️ Tentativa registrada. Monitorado.</div>
+    <div class="owner-err" id="owner-err"></div>
+    <div class="mb8">
+      <label class="form-label">Usuário</label>
+      <input id="o-user" class="form-input" type="text" autocomplete="off"/>
+    </div>
+    <div class="mb14">
+      <label class="form-label">PIN</label>
+      <input id="o-pin" class="form-input" type="password" autocomplete="off"/>
+    </div>
+    <div class="flex2">
+      <button class="btn btn-outline" style="font-size:.73rem;padding:8px" onclick="closeOwnerLogin()">← VOLTAR</button>
+      <button class="btn btn-primary" style="font-size:.73rem;padding:8px" onclick="ownerLogin()">ENTRAR</button>
+    </div>
+  </div>
+</div>
+
+<!-- OWNER PANEL -->
+<div id="screen-owner-panel" class="screen" style="display:none">
+  <div class="owner-topbar">
+    <h2>⚙️ PAINEL DO DONO</h2>
+    <button class="btn-logout" onclick="closeOwnerPanel()">← SAIR</button>
+  </div>
+  <div class="owner-tabs">
+    <button class="o-tab active" onclick="ownerTab('pedidos',this)">📋 Pedidos</button>
+    <button class="o-tab" onclick="ownerTab('usuarios',this)">👥 Usuários</button>
+    <button class="o-tab" onclick="ownerTab('conteudo',this)">✏️ Conteúdo</button>
+    <button class="o-tab" onclick="ownerTab('sens',this)">🎯 Sensibilidades</button>
+  </div>
+  <div class="owner-body">
+
+    <div id="o-pedidos" class="o-section active">
+      <div class="sync-indicator"><div class="sync-dot" id="sync-dot"></div><span id="sync-text">Sincronizado</span></div>
+      <div id="panel-intrusion-msg" style="display:none;font-size:.68rem;color:var(--red);background:rgba(255,48,96,0.08);border:1px solid rgba(255,48,96,0.3);border-radius:6px;padding:8px 10px;margin-bottom:10px;text-align:center"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="font-size:.66rem;color:var(--text3);letter-spacing:1px">SOLICITAÇÕES PENDENTES</span>
+        <button onclick="syncFromCloud(true)" style="background:rgba(155,48,255,0.15);border:1px solid var(--border2);color:var(--acc2);padding:4px 10px;border-radius:6px;font-size:.65rem;cursor:pointer">🔄 ATUALIZAR</button>
+      </div>
+      <div id="requests-list"></div>
+      <div id="no-requests" style="font-size:.73rem;color:var(--text3);text-align:center;padding:18px;display:none">Nenhum pedido pendente.</div>
+    </div>
+
+    <div id="o-usuarios" class="o-section">
+      <div style="font-size:.66rem;color:var(--text3);margin-bottom:10px;letter-spacing:1px">USUÁRIOS COM KEY ATIVA</div>
+      <div id="users-list"></div>
+      <div id="no-users" style="font-size:.73rem;color:var(--text3);text-align:center;padding:18px;display:none">Nenhum usuário ativo.</div>
+    </div>
+
+    <div id="o-conteudo" class="o-section">
+      <div class="edit-block">
+        <h4>📢 AVISO PARA USUÁRIOS</h4>
+        <input type="text" id="edit-notice" placeholder="Texto do aviso no topo da interface..."/>
+        <button class="btn btn-primary" style="padding:8px;font-size:.73rem" onclick="saveNotice()">💾 SALVAR AVISO</button>
+      </div>
+      <div class="edit-block">
+        <h4>📩 MENSAGEM DO DONO</h4>
+        <textarea id="edit-owner-msg" placeholder="Mensagem que aparece no dashboard..."></textarea>
+        <button class="btn btn-primary" style="padding:8px;font-size:.73rem" onclick="saveOwnerMsg()">💾 SALVAR MENSAGEM</button>
+      </div>
+      <div class="edit-block">
+        <h4>🎬 MÉTODOS — ANDROID</h4>
+        <div id="methods-android-edit"></div>
+        <button class="btn btn-outline" style="padding:6px 11px;font-size:.7rem;margin-top:4px" onclick="addMethod('android')">+ ADICIONAR</button>
+        <button class="btn btn-primary" style="padding:6px 11px;font-size:.7rem;margin-top:6px" onclick="saveMethods('android')">💾 SALVAR</button>
+      </div>
+      <div class="edit-block">
+        <h4>🎬 MÉTODOS — iOS</h4>
+        <div id="methods-ios-edit"></div>
+        <button class="btn btn-outline" style="padding:6px 11px;font-size:.7rem;margin-top:4px" onclick="addMethod('ios')">+ ADICIONAR</button>
+        <button class="btn btn-primary" style="padding:6px 11px;font-size:.7rem;margin-top:6px" onclick="saveMethods('ios')">💾 SALVAR</button>
+      </div>
+    </div>
+
+    <div id="o-sens" class="o-section">
+      <div class="edit-block">
+        <h4>📱 ANDROID — EDITAR SENSIBILIDADE</h4>
+        <div class="sens-edit-grid" id="sens-edit-android"></div>
+        <button class="btn btn-primary" style="margin-top:6px;padding:9px;font-size:.76rem" onclick="saveSens('android')">💾 SALVAR ANDROID</button>
+      </div>
+      <div class="edit-block" style="margin-top:12px">
+        <h4>🍎 iOS — EDITAR SENSIBILIDADE</h4>
+        <div class="sens-edit-grid" id="sens-edit-ios"></div>
+        <button class="btn btn-primary" style="margin-top:6px;padding:9px;font-size:.76rem" onclick="saveSens('ios')">💾 SALVAR iOS</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL VALIDADE -->
+<div id="modal-validity">
+  <div class="val-box">
+    <h4>⏱ DEFINIR VALIDADE</h4>
+    <div class="val-row">
+      <input type="number" id="val-amount" value="30" min="1"/>
+      <select id="val-unit">
+        <option value="sec">Segundos</option>
+        <option value="min">Minutos</option>
+        <option value="hr">Horas</option>
+        <option value="day" selected>Dias</option>
+      </select>
+    </div>
+    <div class="flex2">
+      <button class="btn btn-outline" style="padding:8px;font-size:.73rem" onclick="closeValidityModal()">CANCELAR</button>
+      <button class="btn btn-primary" style="padding:8px;font-size:.73rem" onclick="confirmApprove()">✓ APROVAR</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL MSG -->
+<div id="modal-msg">
+  <div class="msg-box">
+    <h4>✉ MSG AO USUÁRIO</h4>
+    <textarea id="msg-target-text" placeholder="Mensagem para este usuário..."></textarea>
+    <div class="flex2">
+      <button class="btn btn-outline" style="padding:8px;font-size:.7rem" onclick="document.getElementById('modal-msg').classList.remove('open')">CANCELAR</button>
+      <button class="btn btn-primary" style="padding:8px;font-size:.7rem" onclick="sendUserMsg()">ENVIAR</button>
+    </div>
+  </div>
+</div>
+
+<button id="owner-trigger" onclick="openOwnerLogin()"></button>
+
+<script>
+// ============================================================
+// BANCO DE DADOS ONLINE — JSONBin.io (gratuito, sem login)
+// Todos os dispositivos lêem e escrevem no mesmo lugar
+// ============================================================
+
+// ⚠️ IMPORTANTE: Na primeira vez que usar, o sistema vai criar
+// automaticamente um bin (banco) no JSONBin.io.
+// O ID fica salvo no localStorage do SEU dispositivo (dono).
+// Compartilhe o ID com o arquivo se trocar de dispositivo.
+
+var BIN_ID = localStorage.getItem('elnexus_bin_id') || '';
+var API_KEY = '$2a$10$elnexusff_placeholder_key'; // será substituído
+
+// Endpoint público do JSONBin
+var JSONBIN_BASE = 'https://api.jsonbin.io/v3';
+
+// Estado padrão
+var DEFAULT = {
+  requests: [],
+  notice: '',
+  ownerMsg: '',
+  android: {
+    sens: {geral:'198',pontovermelho:'199',x2:'178',x4:'200',awm:'129'},
+    dpi: {baixo:'456',medio:'645',alto:'909',elnexus:'754'},
+    btn: {freestyle:'18-23',proplayer:'34-46',elnexus:'26'},
+    hud: {h2:'xxxxxxxxxxxxxx',h3:'xxxxxxxxxxxxx',h4:'xxxxxxxxxxxxxx',h4elnexus:'xxxxxxxxxxxx'}
+  },
+  ios: {
+    sens: {geral:'198',pontovermelho:'199',x2:'178',x4:'200',awm:'129'},
+    dpi: {baixo:'456',medio:'645',alto:'909',elnexus:'754'},
+    btn: {freestyle:'18-23',proplayer:'34-46',elnexus:'26'},
+    hud: {h2:'xxxxxxxxxxxxxx',h3:'xxxxxxxxxxxxx',h4:'xxxxxxxxxxxxxx',h4elnexus:'xxxxxxxxxxxx'}
+  },
+  methods: {android:[],ios:[]},
+  loginFails: 0,
+  intrusionLog: []
+};
+
+// Cache local (fallback offline)
+var S = JSON.parse(JSON.stringify(DEFAULT));
+try {
+  var cached = localStorage.getItem('elnexus_cache');
+  if (cached) S = JSON.parse(cached);
+} catch(e) {}
+
+function saveCache() {
+  try { localStorage.setItem('elnexus_cache', JSON.stringify(S)); } catch(e) {}
+}
+
+var currentKey = null;
+var pendingApproveKey = null;
+var msgTargetKey = null;
+var countdownTimer = null;
+var ownerLoginFails = 0;
+var syncTimer = null;
+
+// ============================================================
+// API JSONBin — leitura e escrita compartilhada
+// ============================================================
+
+function showLoading(msg) {
+  document.getElementById('loading-overlay').classList.add('show');
+  document.getElementById('loading-text').textContent = msg || 'CARREGANDO...';
+}
+function hideLoading() {
+  document.getElementById('loading-overlay').classList.remove('show');
+}
+
+function setSyncStatus(status) {
+  var dot = document.getElementById('sync-dot');
+  var text = document.getElementById('sync-text');
+  if (!dot) return;
+  if (status === 'ok') { dot.className = 'sync-dot'; text.textContent = 'Sincronizado'; }
+  else if (status === 'syncing') { dot.className = 'sync-dot syncing'; text.textContent = 'Sincronizando...'; }
+  else { dot.className = 'sync-dot error'; text.textContent = 'Erro de conexão'; }
+}
+
+// Cria um novo bin público (sem API key necessária para ler)
+async function createBin() {
+  try {
+    var res = await fetch(JSONBIN_BASE + '/b', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Bin-Name': 'ElnexusFF',
+        'X-Collection-Id': '',
+        'X-Bin-Private': 'false'
+      },
+      body: JSON.stringify(DEFAULT)
+    });
+    var data = await res.json();
+    if (data.metadata && data.metadata.id) {
+      BIN_ID = data.metadata.id;
+      localStorage.setItem('elnexus_bin_id', BIN_ID);
+      return true;
+    }
+  } catch(e) {}
+  return false;
+}
+
+// Lê dados do cloud
+async function readCloud() {
+  if (!BIN_ID) return null;
+  try {
+    var res = await fetch(JSONBIN_BASE + '/b/' + BIN_ID + '/latest', {
+      headers: { 'X-Access-Key': '' }
+    });
+    var data = await res.json();
+    if (data.record) return data.record;
+  } catch(e) {}
+  return null;
+}
+
+// Escreve dados no cloud
+async function writeCloud(newData) {
+  if (!BIN_ID) return false;
+  try {
+    var res = await fetch(JSONBIN_BASE + '/b/' + BIN_ID, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-Access-Key': '' },
+      body: JSON.stringify(newData)
+    });
+    var data = await res.json();
+    return !!(data.metadata);
+  } catch(e) {}
+  return false;
+}
+
+// Sincroniza: lê do cloud e atualiza estado local
+async function syncFromCloud(showIndicator) {
+  if (showIndicator) setSyncStatus('syncing');
+  var cloud = await readCloud();
+  if (cloud) {
+    // Garantir campos
+    if (!cloud.requests) cloud.requests = [];
+    if (!cloud.methods) cloud.methods = {android:[],ios:[]};
+    if (!cloud.android) cloud.android = DEFAULT.android;
+    if (!cloud.ios) cloud.ios = DEFAULT.ios;
+    if (!cloud.intrusionLog) cloud.intrusionLog = [];
+    S = cloud;
+    saveCache();
+    if (showIndicator) setSyncStatus('ok');
+    return true;
+  } else {
+    if (showIndicator) setSyncStatus('error');
+    return false;
+  }
+}
+
+// Salva localmente + no cloud
+async function saveCloud() {
+  saveCache();
+  setSyncStatus('syncing');
+  var ok = await writeCloud(S);
+  setSyncStatus(ok ? 'ok' : 'error');
+  return ok;
+}
+
+// ============================================================
+// INICIALIZAÇÃO
+// ============================================================
+async function init() {
+  showLoading('CONECTANDO...');
+  if (!BIN_ID) {
+    // Primeira vez: criar o bin
+    document.getElementById('loading-text').textContent = 'CONFIGURANDO...';
+    var created = await createBin();
+    if (created) {
+      await writeCloud(S);
+    }
+  } else {
+    await syncFromCloud(false);
+  }
+  hideLoading();
+
+  // Auto-sync a cada 15 segundos quando no painel dono
+  // (para ver novos pedidos de qualquer dispositivo)
+}
+
+init();
+
+// ============================================================
+// HOME
+// ============================================================
+function switchTab(t) {
+  document.querySelectorAll('.tab-btn').forEach(function(b,i) {
+    b.classList.toggle('active', (i===0?'criar':'login')===t);
+  });
+  document.getElementById('tab-criar').classList.toggle('active', t==='criar');
+  document.getElementById('tab-login').classList.toggle('active', t==='login');
+}
+
+function openKeyModal() { document.getElementById('modal-key').classList.add('open'); }
+function closeKeyModal() { document.getElementById('modal-key').classList.remove('open'); }
+
+async function generateKey() {
+  var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  var k = 'ELNX-';
+  for (var i=0;i<4;i++){
+    var s='';
+    for(var j=0;j<4;j++) s+=chars[Math.floor(Math.random()*chars.length)];
+    k+=s+(i<3?'-':'');
+  }
+  document.getElementById('generated-key-display').textContent = k;
+  document.getElementById('btn-copy-key').style.display = 'block';
+
+  var loc = '';
+  try { loc = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Desconhecido'; } catch(e) { loc='?'; }
+
+  // Verificar se key já existe no cloud
+  var cloud = await readCloud();
+  if (cloud) S = cloud;
+
+  var exists = S.requests.some(function(r){ return r.key===k; });
+  if (!exists) {
+    S.requests.push({key:k, ts:Date.now(), location:loc, status:'pending', expiry:null, privateMsg:null});
+    showLoading('ENVIANDO SOLICITAÇÃO...');
+    await saveCloud();
+    hideLoading();
+  }
+}
+
+function copyKey() {
+  var t = document.getElementById('generated-key-display').textContent;
+  if (t && t!=='Clique em gerar...') {
+    navigator.clipboard.writeText(t).then(function(){
+      var b=document.getElementById('btn-copy-key');
+      b.textContent='✅ COPIADO!';
+      setTimeout(function(){b.textContent='📋 COPIAR KEY';},2000);
+    }).catch(function(){
+      // fallback
+      var el=document.createElement('textarea');
+      el.value=t;document.body.appendChild(el);el.select();
+      document.execCommand('copy');document.body.removeChild(el);
+      var b=document.getElementById('btn-copy-key');
+      b.textContent='✅ COPIADO!';
+      setTimeout(function(){b.textContent='📋 COPIAR KEY';},2000);
+    });
+  }
+}
+
+// ============================================================
+// LOGIN
+// ============================================================
+async function doLogin() {
+  var k = document.getElementById('login-key-input').value.trim();
+  var s = document.getElementById('login-status');
+  if (!k) { showStatus(s,'error','Insira sua Key.'); return; }
+
+  showLoading('VERIFICANDO...');
+  await syncFromCloud(false);
+  hideLoading();
+
+  var req = getReq(k);
+  if (!req) { showStatus(s,'error','❌ Key não encontrada.'); return; }
+  if (req.status==='pending') { showStatus(s,'pending','⏳ Aprovação pendente. Aguarde e tente novamente.'); return; }
+  if (req.status==='rejected') { showStatus(s,'error','❌ Key recusada. Gere uma nova.'); return; }
+  if (req.status==='approved') {
+    if (req.expiry && Date.now()>req.expiry) {
+      showStatus(s,'error','⚠️ Key expirada. Gere uma nova ou peça renovação.');
+      return;
+    }
+    currentKey = k;
+    s.style.display='none';
+    openDash();
+  }
+}
+
+function showStatus(el, type, msg) {
+  el.style.display='block';
+  el.className='status-msg status-'+(type==='pending'?'pending':type==='ok'?'ok':'error');
+  el.textContent=msg;
+}
+
+function getReq(key) {
+  for(var i=0;i<S.requests.length;i++) if(S.requests[i].key===key) return S.requests[i];
+  return null;
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function openDash() {
+  showScreen('screen-dash');
+  var label = currentKey ? currentKey.substring(0,9)+'...' : 'PLAYER';
+  document.getElementById('welcome-key-label').textContent = label;
+  var req = getReq(currentKey);
+  startCountdown(req ? req.expiry : null);
+  renderDash('android');
+  var nb=document.getElementById('notice-bar');
+  if(S.notice){nb.textContent=S.notice;nb.classList.add('show');}
+  else nb.classList.remove('show');
+  if(req&&req.privateMsg){
+    nb.textContent='✉ '+req.privateMsg;nb.classList.add('show');
+    req.privateMsg=null;saveCloud();
+  }
+  var omb=document.getElementById('owner-msg-block');
+  if(S.ownerMsg){omb.style.display='block';document.getElementById('owner-msg-text').textContent=S.ownerMsg;}
+  else omb.style.display='none';
+}
+
+function setPlatform(p, btn) {
+  document.querySelectorAll('.plat-btn').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+  document.querySelectorAll('.platform-content').forEach(function(c){c.classList.remove('active');});
+  document.getElementById('platform-'+p).classList.add('active');
+  renderDash(p);
+}
+
+function renderDash(plat) {
+  var d = S[plat];
+  if(!d) return;
+  var sensF=[{l:'Geral',v:d.sens.geral},{l:'Ponto Vermelho',v:d.sens.pontovermelho},{l:'2x',v:d.sens.x2},{l:'4x',v:d.sens.x4},{l:'AWM',v:d.sens.awm}];
+  var sg=document.getElementById('sens-'+plat+'-grid'); sg.innerHTML='';
+  sensF.forEach(function(f){sg.innerHTML+='<div class="sens-card"><div class="label">'+f.l+'</div><div class="val">'+f.v+'</div></div>';});
+  var dpiF=[{l:'DPI Baixo',v:d.dpi.baixo,hi:false},{l:'DPI Médio',v:d.dpi.medio,hi:false},{l:'DPI Alto',v:d.dpi.alto,hi:false},{l:'DPI ElnexusFF',v:d.dpi.elnexus,hi:true}];
+  var dg=document.getElementById('dpi-'+plat+'-grid'); dg.innerHTML='';
+  dpiF.forEach(function(f){dg.innerHTML+='<div class="sens-card'+(f.hi?' highlight':'')+'"><div class="label">'+f.l+'</div><div class="val">'+f.v+'</div></div>';});
+  var btnF=[{l:'Freestyle',v:d.btn.freestyle},{l:'Pro Player',v:d.btn.proplayer},{l:'ElnexusFF',v:d.btn.elnexus,hi:true}];
+  var bg=document.getElementById('btn-'+plat+'-grid'); bg.innerHTML='';
+  btnF.forEach(function(f){bg.innerHTML+='<div class="sens-card'+(f.hi?' highlight':'')+'"><div class="label">'+f.l+'</div><div class="val">'+f.v+'</div><div class="sub">versão</div></div>';});
+  var hudF=[{l:'HUD 2 Dedos',v:d.hud.h2},{l:'HUD 3 Dedos',v:d.hud.h3},{l:'HUD 4 Dedos',v:d.hud.h4},{l:'HUD 4D ElnexusFF',v:d.hud.h4elnexus}];
+  var hg=document.getElementById('hud-'+plat+'-grid'); hg.innerHTML='';
+  hudF.forEach(function(h){hg.innerHTML+='<div class="hud-card"><div class="label">'+h.l+'</div><div class="code">'+h.v+'</div></div>';});
+  var ml=document.getElementById('methods-'+plat+'-list'); ml.innerHTML='';
+  var ms=S.methods[plat]||[];
+  if(!ms.length){ml.innerHTML='<p style="font-size:.72rem;color:var(--text3);padding:8px 0">Nenhum método cadastrado.</p>';return;}
+  ms.forEach(function(m){
+    var media='<div class="method-media">📷</div>';
+    if(m.mediaUrl&&m.mediaType==='image') media='<div class="method-media"><img src="'+m.mediaUrl+'"/></div>';
+    if(m.mediaUrl&&m.mediaType==='video') media='<div class="method-media"><video src="'+m.mediaUrl+'" muted></video></div>';
+    ml.innerHTML+='<div class="method-card">'+media+'<div><div class="m-title">'+(m.title||'Método')+'</div><div class="m-desc">'+(m.desc||'')+'</div></div></div>';
+  });
+}
+
+function startCountdown(expiry) {
+  clearInterval(countdownTimer);
+  var el=document.getElementById('expiry-countdown');
+  if(!expiry){el.textContent='∞';return;}
+  function tick(){
+    var left=expiry-Date.now();
+    if(left<=0){el.textContent='EXPIRADA';clearInterval(countdownTimer);doLogout();return;}
+    var d=Math.floor(left/86400000);
+    var h=Math.floor((left%86400000)/3600000);
+    var m=Math.floor((left%3600000)/60000);
+    var s=Math.floor((left%60000)/1000);
+    el.textContent=d>0?(d+'d '+h+'h '+m+'m'):(h+'h '+m+'m '+s+'s');
+  }
+  tick(); countdownTimer=setInterval(tick,1000);
+}
+
+function doLogout(){
+  currentKey=null; clearInterval(countdownTimer);
+  document.getElementById('login-key-input').value='';
+  document.getElementById('login-status').style.display='none';
+  showScreen('screen-home');
+}
+
+// ============================================================
+// PAINEL DONO
+// ============================================================
+function openOwnerLogin(){
+  document.getElementById('screen-owner-login').style.display='flex';
+  document.getElementById('screen-owner-login').classList.add('active');
+}
+function closeOwnerLogin(){
+  document.getElementById('screen-owner-login').style.display='none';
+  document.getElementById('screen-owner-login').classList.remove('active');
+  document.getElementById('o-user').value='';
+  document.getElementById('o-pin').value='';
+  document.getElementById('owner-err').style.display='none';
+}
+
+async function ownerLogin(){
+  var u=document.getElementById('o-user').value.trim();
+  var p=document.getElementById('o-pin').value.trim();
+  var err=document.getElementById('owner-err');
+  if(u==='elnexusff'&&p==='499890396732010'){
+    ownerLoginFails=0;
+    closeOwnerLogin();
+    showLoading('CARREGANDO PAINEL...');
+    await syncFromCloud(false);
+    hideLoading();
+    openOwnerPanel();
+  } else {
+    ownerLoginFails++;
+    err.style.display='block';
+    err.textContent='Usuário ou PIN incorreto. ('+ownerLoginFails+'/2)';
+    if(ownerLoginFails>=2){
+      document.getElementById('intrusion-notice').style.display='block';
+      S.intrusionLog.push({ts:Date.now(),msg:'Tentativa inválida no painel do dono.'});
+      await saveCloud();
+    }
+  }
+}
+
+function openOwnerPanel(){
+  document.getElementById('screen-owner-panel').style.display='flex';
+  document.getElementById('screen-owner-panel').classList.add('active');
+  renderRequests();
+  renderUsers();
+  renderSensEdit();
+  renderMethodsEdit();
+  document.getElementById('edit-notice').value=S.notice||'';
+  document.getElementById('edit-owner-msg').value=S.ownerMsg||'';
+  if(S.intrusionLog&&S.intrusionLog.length){
+    var last=S.intrusionLog[S.intrusionLog.length-1];
+    var im=document.getElementById('panel-intrusion-msg');
+    im.style.display='block';
+    im.textContent='⚠️ '+last.msg+' ('+new Date(last.ts).toLocaleString('pt-BR')+')';
+    S.intrusionLog=[]; saveCloud();
+  }
+  // Auto-sync a cada 20s no painel
+  clearInterval(syncTimer);
+  syncTimer=setInterval(async function(){
+    await syncFromCloud(true);
+    renderRequests();
+    renderUsers();
+  }, 20000);
+}
+
+function closeOwnerPanel(){
+  clearInterval(syncTimer);
+  document.getElementById('screen-owner-panel').style.display='none';
+  document.getElementById('screen-owner-panel').classList.remove('active');
+}
+
+function ownerTab(t,btn){
+  document.querySelectorAll('.o-tab').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+  document.querySelectorAll('.o-section').forEach(function(s){s.classList.remove('active');});
+  document.getElementById('o-'+t).classList.add('active');
+}
+
+// PEDIDOS
+function renderRequests(){
+  var list=document.getElementById('requests-list');
+  var none=document.getElementById('no-requests');
+  var pending=S.requests.filter(function(r){return r.status==='pending';});
+  list.innerHTML='';
+  if(!pending.length){none.style.display='block';return;}
+  none.style.display='none';
+  pending.forEach(function(r){
+    var dt=new Date(r.ts).toLocaleString('pt-BR');
+    list.innerHTML+='<div class="req-card">'+
+      '<div class="req-key">'+r.key+'</div>'+
+      '<div class="req-meta">'+dt+' · '+( r.location||'?')+'</div>'+
+      '<div class="req-actions">'+
+      '<button class="btn-sm btn-accept" onclick="openApprove(\''+r.key+'\')">✓ ACEITAR</button>'+
+      '<button class="btn-sm btn-reject" onclick="rejectKey(\''+r.key+'\')">✗ RECUSAR</button>'+
+      '</div></div>';
+  });
+}
+
+function openApprove(key){
+  pendingApproveKey=key;
+  document.getElementById('modal-validity').classList.add('open');
+}
+function closeValidityModal(){
+  document.getElementById('modal-validity').classList.remove('open');
+  pendingApproveKey=null;
+}
+async function confirmApprove(){
+  var amt=parseInt(document.getElementById('val-amount').value)||1;
+  var unit=document.getElementById('val-unit').value;
+  var ms={sec:1000,min:60000,hr:3600000,day:86400000}[unit];
+  var expiry=Date.now()+(amt*ms);
+  var req=getReq(pendingApproveKey);
+  if(req){req.status='approved';req.expiry=expiry;}
+  closeValidityModal();
+  showLoading('SALVANDO...');
+  await saveCloud();
+  hideLoading();
+  renderRequests(); renderUsers();
+}
+async function rejectKey(key){
+  var req=getReq(key);
+  if(req) req.status='rejected';
+  showLoading('SALVANDO...');
+  await saveCloud();
+  hideLoading();
+  renderRequests();
+}
+
+// USUÁRIOS
+function renderUsers(){
+  var list=document.getElementById('users-list');
+  var none=document.getElementById('no-users');
+  var approved=S.requests.filter(function(r){return r.status==='approved';});
+  list.innerHTML='';
+  if(!approved.length){none.style.display='block';return;}
+  none.style.display='none';
+  var now=Date.now();
+  approved.forEach(function(r){
+    var exp=r.expiry?new Date(r.expiry).toLocaleString('pt-BR'):'Sem validade';
+    var expired=r.expiry&&now>r.expiry;
+    list.innerHTML+='<div class="user-card">'+
+      '<div class="user-top"><div class="user-dot'+(expired?' off':'')+'"></div><div class="u-key">'+r.key+'</div></div>'+
+      '<div class="u-exp">'+(expired?'❌ Expirada':'✅ Ativa')+' · até '+exp+'</div>'+
+      '<div class="user-actions">'+
+      '<button class="btn-sm btn-accept" onclick="openApprove(\''+r.key+'\')">🔄 RENOVAR</button>'+
+      '<button class="btn-sm btn-blue" onclick="openMsgModal(\''+r.key+'\')">✉ MSG</button>'+
+      '</div></div>';
+  });
+}
+
+function openMsgModal(key){
+  msgTargetKey=key;
+  document.getElementById('msg-target-text').value='';
+  document.getElementById('modal-msg').classList.add('open');
+}
+async function sendUserMsg(){
+  var text=document.getElementById('msg-target-text').value.trim();
+  if(!text||!msgTargetKey) return;
+  var req=getReq(msgTargetKey);
+  if(req){req.privateMsg=text;}
+  document.getElementById('modal-msg').classList.remove('open');
+  msgTargetKey=null;
+  showLoading('ENVIANDO...');
+  await saveCloud();
+  hideLoading();
+  alert('✅ Mensagem enviada!');
+}
+
+// SENS EDIT
+function renderSensEdit(){
+  ['android','ios'].forEach(function(plat){
+    var el=document.getElementById('sens-edit-'+plat);
+    el.innerHTML='';
+    var d=S[plat];
+    var fields=[
+      {cat:'sens',k:'geral',l:'Geral'},{cat:'sens',k:'pontovermelho',l:'Ponto Vermelho'},
+      {cat:'sens',k:'x2',l:'2x'},{cat:'sens',k:'x4',l:'4x'},{cat:'sens',k:'awm',l:'AWM'},
+      {cat:'dpi',k:'baixo',l:'DPI Baixo'},{cat:'dpi',k:'medio',l:'DPI Médio'},
+      {cat:'dpi',k:'alto',l:'DPI Alto'},{cat:'dpi',k:'elnexus',l:'DPI ElnexusFF'},
+      {cat:'btn',k:'freestyle',l:'Btn Freestyle'},{cat:'btn',k:'proplayer',l:'Btn ProPlayer'},{cat:'btn',k:'elnexus',l:'Btn ElnexusFF'},
+      {cat:'hud',k:'h2',l:'HUD 2 Dedos'},{cat:'hud',k:'h3',l:'HUD 3 Dedos'},{cat:'hud',k:'h4',l:'HUD 4 Dedos'},{cat:'hud',k:'h4elnexus',l:'HUD 4D ElnexusFF'}
+    ];
+    fields.forEach(function(f){
+      var val=d[f.cat][f.k]||'';
+      el.innerHTML+='<div class="sens-edit-field"><label>'+f.l+'</label>'+
+        '<input type="text" value="'+val+'" id="sedit_'+plat+'_'+f.cat+'_'+f.k+'"/></div>';
+    });
+  });
+}
+
+async function saveSens(plat){
+  var cats=['sens','dpi','btn','hud'];
+  var keys={sens:['geral','pontovermelho','x2','x4','awm'],dpi:['baixo','medio','alto','elnexus'],btn:['freestyle','proplayer','elnexus'],hud:['h2','h3','h4','h4elnexus']};
+  cats.forEach(function(cat){
+    keys[cat].forEach(function(k){
+      var el=document.getElementById('sedit_'+plat+'_'+cat+'_'+k);
+      if(el) S[plat][cat][k]=el.value;
+    });
+  });
+  showLoading('SALVANDO...');
+  await saveCloud();
+  hideLoading();
+  alert('✅ Sensibilidades '+plat.toUpperCase()+' salvas e publicadas!');
+}
+
+// MÉTODOS
+function renderMethodsEdit(){
+  ['android','ios'].forEach(function(plat){
+    var el=document.getElementById('methods-'+plat+'-edit');
+    el.innerHTML='';
+    var ms=S.methods[plat]||[];
+    ms.forEach(function(m,i){
+      el.innerHTML+='<div class="method-edit-item">'+
+        '<div class="method-edit-top"><span>Método '+(i+1)+'</span><button onclick="removeMethod(\''+plat+'\','+i+')">✕ REMOVER</button></div>'+
+        '<input type="text" placeholder="Título..." value="'+(m.title||'')+'" oninput="S.methods[\''+plat+'\']['+i+'].title=this.value" style="width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:6px;padding:7px 9px;color:var(--text);font-family:\'Exo 2\',sans-serif;font-size:.76rem;outline:none;margin-bottom:6px"/>'+
+        '<textarea placeholder="Descrição..." oninput="S.methods[\''+plat+'\']['+i+'].desc=this.value" style="width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:6px;padding:7px 9px;color:var(--text);font-family:\'Exo 2\',sans-serif;font-size:.76rem;outline:none;resize:vertical;min-height:50px;margin-bottom:6px">'+(m.desc||'')+'</textarea>'+
+        '<input type="file" accept="image/*,video/*" onchange="uploadMedia(\''+plat+'\','+i+',this)" style="width:100%;font-size:.68rem;color:var(--text2)"/>'+
+        (m.mediaUrl?'<div style="margin-top:5px;font-size:.66rem;color:var(--green)">✅ Mídia carregada</div>':'')+
+        '</div>';
+    });
+  });
+}
+
+function addMethod(plat){
+  if(!S.methods[plat]) S.methods[plat]=[];
+  S.methods[plat].push({title:'',desc:'',mediaUrl:'',mediaType:''});
+  renderMethodsEdit();
+}
+function removeMethod(plat,i){
+  S.methods[plat].splice(i,1);
+  renderMethodsEdit();
+}
+async function saveMethods(plat){
+  showLoading('SALVANDO...');
+  await saveCloud();
+  hideLoading();
+  alert('✅ Métodos '+plat.toUpperCase()+' salvos e publicados!');
+}
+function uploadMedia(plat,i,input){
+  var file=input.files[0]; if(!file) return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    S.methods[plat][i].mediaUrl=e.target.result;
+    S.methods[plat][i].mediaType=file.type.startsWith('video')?'video':'image';
+    renderMethodsEdit();
+  };
+  reader.readAsDataURL(file);
+}
+
+async function saveNotice(){
+  S.notice=document.getElementById('edit-notice').value.trim();
+  showLoading('SALVANDO...');
+  await saveCloud();
+  hideLoading();
+  alert('✅ Aviso salvo e publicado!');
+}
+async function saveOwnerMsg(){
+  S.ownerMsg=document.getElementById('edit-owner-msg').value.trim();
+  showLoading('SALVANDO...');
+  await saveCloud();
+  hideLoading();
+  alert('✅ Mensagem salva e publicada!');
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');s.style.display='';});
+  var el=document.getElementById(id);
+  el.style.display='flex'; el.classList.add('active');
+}
+</script>
+</body>
+</html>
